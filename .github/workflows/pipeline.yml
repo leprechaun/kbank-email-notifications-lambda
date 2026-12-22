@@ -13,7 +13,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Set up Python
       uses: actions/setup-python@v3
       with:
@@ -32,7 +32,7 @@ jobs:
     needs:
       - test
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Set up Python
       uses: actions/setup-python@v3
       with:
@@ -62,7 +62,7 @@ jobs:
     env:
       TF_WORKSPACE: dev
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - uses: actions/download-artifact@v4
       with:
         name: package-artifact
@@ -85,7 +85,7 @@ jobs:
     env:
       TF_WORKSPACE: prod
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - uses: actions/download-artifact@v4
       with:
         name: package-artifact
