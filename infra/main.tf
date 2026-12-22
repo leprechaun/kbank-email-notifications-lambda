@@ -27,12 +27,6 @@ provider "aws" {
   }
 }
 
-resource "aws_sqs_queue" "parsed_transaction_queue" {
-  name = "kbank-parsed-notifications-${terraform.workspace}"
-  message_retention_seconds = 86400 * 14
-  receive_wait_time_seconds = 20
-}
-
 resource "aws_sqs_queue" "incoming_email_notification_queue" {
   name = "ses-incoming-notifications-${terraform.workspace}"
   receive_wait_time_seconds = 20
@@ -56,7 +50,6 @@ resource "aws_lambda_function" "email_notifications_lambda" {
 
   environment {
     variables = {
-      PARSED_TRANSACTION_QUEUE_URL    = aws_sqs_queue.parsed_transaction_queue.url
       LOG_LEVEL                    = "INFO"
       ENVIRONMENT                  = terraform.workspace
     }
@@ -82,25 +75,6 @@ resource "aws_iam_role" "lambda_execution_role" {
         Principal = {
           Service = "lambda.amazonaws.com"
         }
-      }
-    ]
-  })
-}
-
-resource "aws_iam_role_policy" "lambda_sqs_publish_policy" {
-  name = "lambda-sqs-publish-policy-${terraform.workspace}"
-  role = aws_iam_role.lambda_execution_role.id
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Effect = "Allow"
-        Action = [
-          "sqs:SendMessage",
-          "sqs:SendMessageBatch"
-        ]
-        Resource = aws_sqs_queue.parsed_transaction_queue.arn
       }
     ]
   })

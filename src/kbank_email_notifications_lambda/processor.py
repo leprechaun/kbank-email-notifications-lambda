@@ -1,14 +1,11 @@
 import email
 import json
 from urllib.parse import unquote
-from dataclasses import asdict
 
 class TransactionNotificationEmailProcessor:
-    def __init__(self, parser, sqs_client, destination_queue, s3_client, logger):
+    def __init__(self, parser, s3_client, logger):
         self.parser = parser
-        self.destination_queue = destination_queue
         self.s3_client = s3_client
-        self.sqs_client = sqs_client
         self.logger = logger
 
     def handle(self, event, context):
@@ -20,8 +17,7 @@ class TransactionNotificationEmailProcessor:
             # Process SQS records
             for record in event.get('Records', []):
                 transaction = self.process_record(record)
-                self.send_message(transaction)
-
+                self.logger.info("Parsed transaction %s" % transaction.id)
 
             return {
                 'statusCode': 200,
@@ -66,12 +62,3 @@ class TransactionNotificationEmailProcessor:
         response = self.s3_client.get_object(Bucket=bucket, Key=key)
 
         return response['Body'].read().decode("utf-8")
-
-    def send_message(self, message):
-        message_content = json.dumps(asdict(message), default=str)
-        self.logger.info("sending message: " + message_content)
-        self.sqs_client.send_message(
-            QueueUrl=self.destination_queue,
-            MessageBody=message_content
-        )
-
