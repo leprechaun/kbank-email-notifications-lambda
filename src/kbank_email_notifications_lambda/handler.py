@@ -1,4 +1,5 @@
 import logging
+import os
 import boto3
 import json
 
@@ -18,13 +19,19 @@ def handler(event, context):
 
     s3_client = boto3.client('s3', region_name=aws_region)
 
+    parsed_bucket = os.environ.get("PARSED_TRANSACTIONS_BUCKET")
+    if parsed_bucket is None:
+        logger.fatal("Parsed transactions bucket is undefined")
+        return False
+
     parser = Parser(TransactionFactory())
 
-    logger.info("region=" + aws_region)
+    logger.info("region=" + aws_region + ", parsed_bucket=" + parsed_bucket)
 
     TNP = TransactionNotificationEmailProcessor(
         parser,
         s3_client,
+        parsed_bucket,
         logger
     )
 

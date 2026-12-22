@@ -27,6 +27,37 @@ provider "aws" {
   }
 }
 
+resource "aws_s3_bucket" "parsed_transactions" {
+  bucket = "lmacguire-kbank-parsed-${terraform.workspace}"
+}
+
+resource "aws_s3_bucket_public_access_block" "parsed_transactions" {
+  bucket = aws_s3_bucket.parsed_transactions.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "parsed_transactions" {
+  bucket = aws_s3_bucket.parsed_transactions.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_versioning" "parsed_transactions" {
+  bucket = aws_s3_bucket.parsed_transactions.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
 resource "aws_sqs_queue" "incoming_email_notification_queue" {
   name = "ses-incoming-notifications-${terraform.workspace}"
   receive_wait_time_seconds = 20
@@ -50,6 +81,7 @@ resource "aws_lambda_function" "email_notifications_lambda" {
 
   environment {
     variables = {
+      PARSED_TRANSACTIONS_BUCKET   = aws_s3_bucket.parsed_transactions.bucket
       LOG_LEVEL                    = "INFO"
       ENVIRONMENT                  = terraform.workspace
     }
@@ -75,6 +107,22 @@ resource "aws_iam_role" "lambda_execution_role" {
         Principal = {
           Service = "lambda.amazonaws.com"
         }
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy" "lambda_s3_write_parsed_policy" {
+  name = "lambda-s3-write-parsed-policy-${terraform.workspace}"
+  role = aws_iam_role.lambda_execution_role.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["s3:PutObject"]
+        Resource = "${aws_s3_bucket.parsed_transactions.arn}/*"
       }
     ]
   })
