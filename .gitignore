@@ -1,2 +1,4 @@
 package
 artifact.zip
+dist
+.venv

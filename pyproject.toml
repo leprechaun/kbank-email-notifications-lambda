@@ -8,17 +8,16 @@ authors = [
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "boto3 (>=1.38.46,<2.0.0)",
-    "kbank-email-notifications-parser (>=0.1.0,<0.2.0)"
+    "boto3>=1.38.46,<2.0.0",
+    "kbank-email-notifications-parser>=0.1.0,<0.2.0",
 ]
 
-
 [build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
 
-[tool.poetry.group.dev.dependencies]
-pytest = "^8.4.1"
-boto3 = "^1.38.46"
-moto = "^5.1.6"
-
+[dependency-groups]
+dev = [
+    "pytest>=8.4.1,<9",
+    "moto>=5.1.6,<6",
+]

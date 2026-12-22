@@ -18,16 +18,14 @@ jobs:
       uses: actions/setup-python@v3
       with:
         python-version: '3.13'
-    - name: Install poetry
-      run: |
-        pip install poetry
-
+    - name: Install uv
+      uses: astral-sh/setup-uv@v6
     - name: Install dependencies
       run: |
-        poetry install --no-root
+        uv sync --locked
     - name: Run tests
       run: |
-        poetry run pytest -v
+        uv run --locked pytest -v
 
   build:
     runs-on: ubuntu-latest
@@ -39,17 +37,14 @@ jobs:
       uses: actions/setup-python@v3
       with:
         python-version: '3.13'
-    - name: Install poetry
-      run: |
-        pip install pip
-        pip install poetry
-
+    - name: Install uv
+      uses: astral-sh/setup-uv@v6
     - name: Install dependencies
       run: |
-        poetry install --no-root
+        uv sync --locked
     - name: Build
       run: |
-        poetry build --config-settings local-version=0.1.${{ github.run_number }}
+        uv build
     - name: Package
       run: |
         ./auto/package

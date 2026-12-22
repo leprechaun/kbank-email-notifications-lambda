@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-poetry run pip install --upgrade -t package dist/*.whl
+uv pip install --upgrade --target package dist/*.whl
 
 cd package || exit 1
 zip -r ../artifact.zip . -x '*.pyc'
